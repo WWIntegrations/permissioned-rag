@@ -8,6 +8,29 @@ Retrieval quality, access-control leakage, revocation, answer quality, cost and 
 
 Filtering after ranking lets documents the caller cannot read occupy rank positions, so the length and order of the results depend on other tenants' data. Here the policy is part of both retrieval queries, so those rows never get a rank, and the answer is checked quote by quote against the chunks the model was given.
 
+## Quickstart
+
+Without the dataset or any model: the test suite creates a throwaway PostgreSQL cluster with
+`initdb` in a temporary directory, applies the migrations and the RLS policies, runs every
+check against it and stops it. Needs Python 3.12, `uv`, PostgreSQL 17 and pgvector on the
+`PATH` (macOS: `brew install postgresql@17 pgvector`).
+
+```sh
+git clone https://github.com/WWIntegrations/permissioned-rag && cd permissioned-rag
+uv sync --no-default-groups --group dev
+uv run --no-sync pytest -q
+```
+
+Real output on 2026-11-28, Apple M2, from a fresh clone:
+
+```text
+....................................................................     [100%]
+68 passed in 1.64s
+```
+
+To use an existing server instead, set `PRAG_TEST_ADMIN_DSN` (as the CI does). The full
+benchmark below needs the FiQA download and the local models; see "How to reproduce".
+
 ## Results
 
 Hardware: MacBook Pro, Apple M2 (4 performance + 4 efficiency cores), 16 GB RAM, macOS 26.1. PostgreSQL 17.12 with pgvector 0.8.7, `shared_buffers` 1 GB. The machine was not idle: other user processes (including a video encoder) were running during the measurements.
