@@ -7,6 +7,7 @@ so a results file can be traced back to the exact settings that produced it.
 from __future__ import annotations
 
 import os
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -21,7 +22,18 @@ CACHE_DIR = DATA_DIR / "cache"
 RESULTS_DIR = ROOT / "results"
 PRICES_FILE = ROOT / "config" / "prices.toml"
 
-PG_BIN = Path(os.environ.get("PRAG_PG_BIN", "/opt/homebrew/opt/postgresql@17/bin"))
+def _pg_bin() -> Path:
+    """PRAG_PG_BIN, else Homebrew's postgresql@17, else the directory of `initdb` on PATH."""
+    if env := os.environ.get("PRAG_PG_BIN"):
+        return Path(env)
+    brew = Path("/opt/homebrew/opt/postgresql@17/bin")
+    if (brew / "initdb").exists():
+        return brew
+    found = shutil.which("initdb")
+    return Path(found).parent if found else brew
+
+
+PG_BIN = _pg_bin()
 PG_DATA = Path(os.environ.get("PRAG_PG_DATA", str(ROOT / "pgdata")))
 PG_LOG = ROOT / "pglog" / "postgres.log"
 PG_HOST = "127.0.0.1"
