@@ -4,6 +4,8 @@ Question answering over a document collection where each caller may only see som
 
 Retrieval quality, access-control leakage, revocation, answer quality, cost and latency are measured on BEIR FiQA-2018 (57,638 documents, 648 test queries) on one laptop. Every number below comes from a file in `results/` produced by the command listed next to it.
 
+Guide with the measurements and the PostgreSQL policy explained step by step: [Permission-aware RAG](https://wiktorwojtarowicz.pl/permission-aware-rag/).
+
 <p align="center"><img src="docs/retrieval-path.svg" width="860" alt="Post-filtering ranks every tenant's chunks and drops the unreadable ones afterwards; here the RLS policy runs inside both retrieval arms, fused top 5 go to the model and every quote is checked."></p>
 
 Filtering after ranking lets documents the caller cannot read occupy rank positions, so the length and order of the results depend on other tenants' data. Here the policy is part of both retrieval queries, so those rows never get a rank, and the answer is checked quote by quote against the chunks the model was given.
